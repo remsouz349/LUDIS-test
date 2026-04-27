@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUDIS – Fichiers Excel & Cours</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF8;--surface:#fff;
+  --accent:#1D9E75;--al:#E1F5EE;--ad:#0F6E56;
+  --text:#1A1A18;--muted:#6B6B66;--border:rgba(0,0,0,.08);
+  --radius:14px;--fh:'DM Serif Display',serif;--fb:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* ── ANNOUNCEMENT BAR ── */
+.announce{
+  background:var(--accent);color:#fff;text-align:center;
+  padding:9px 20px;font-size:13px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.announce a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  background:transparent;border-bottom:1px solid transparent;
+  padding:0 6vw;display:flex;align-items:center;justify-content:space-between;
+  height:64px;transition:background .4s,border-color .4s,backdrop-filter .4s;
+}
+nav.scrolled{background:rgba(250,250,248,.93);backdrop-filter:blur(16px);border-color:var(--border)}
+nav.scrolled .logo{color:var(--text)}
+nav.scrolled .nav-links a{color:var(--muted)}
+nav.scrolled .nav-links a:hover{color:var(--text)}
+nav.scrolled .nav-cta{background:var(--text);color:#fff;border-color:transparent}
+.logo{font-family:var(--fh);font-size:23px;color:#fff;transition:color .4s;letter-spacing:.03em}
+.logo span{color:#7EEFC7}
+.nav-links{display:flex;gap:32px;font-size:14px}
+.nav-links a{color:rgba(255,255,255,.82);transition:color .2s}
+.nav-cta{
+  background:rgba(255,255,255,.15);color:#fff;
+  padding:8px 20px;border-radius:9px;font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid rgba(255,255,255,.28);
+  font-family:var(--fb);transition:all .3s;
+}
+.nav-cta:hover{background:var(--accent);border-color:var(--accent)}
+
+/* ── REASSURANCE BAR (below nav) ── */
+.reassure{
+  display:flex;justify-content:center;gap:40px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 6vw;font-size:12.5px;color:var(--muted);
+  position:relative;z-index:10;
+  flex-wrap:wrap;
+}
+.reassure span{display:flex;align-items:center;gap:6px}
+.reassure span b{color:var(--text);font-weight:500}
+
+/* ══════════════════════════════════
+   SCROLL VIDEO HERO — APPLE STYLE
+══════════════════════════════════ */
+#hero-section{position:relative;height:700vh}
+.hero-sticky{
+  position:sticky;top:0;height:100vh;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+#hero-video{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  object-fit:cover;z-index:0;
+}
+.hero-base-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:rgba(0,0,0,.45);transition:opacity .3s;
+}
+.video-progress-bar{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:var(--accent);z-index:10;width:0%;transition:width .05s linear;
+}
+
+/* Opening title — fades out first */
+.hero-opening{
+  position:absolute;z-index:5;text-align:center;padding:0 8vw;
+  transition:opacity .4s,transform .4s;
+}
+.hero-opening h1{
+  font-family:var(--fh);font-size:clamp(48px,7vw,88px);
+  line-height:1.05;color:#fff;text-shadow:0 2px 40px rgba(0,0,0,.25);
+  margin-bottom:18px;
+}
+.hero-opening h1 em{color:#7EEFC7;font-style:normal}
+.hero-opening p{
+  color:rgba(255,255,255,.72);font-size:18px;line-height:1.7;
+  max-width:500px;margin:0 auto 36px;
+}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;padding:13px 32px;border-radius:10px;font-weight:500;cursor:pointer;border:none;font-size:15px;font-family:var(--fb);transition:background .2s,transform .15s}
+.btn-primary:hover{background:var(--ad);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;padding:13px 32px;border-radius:10px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,.25);font-size:15px;font-family:var(--fb);backdrop-filter:blur(8px);transition:background .2s}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+
+/* Apple-style scroll captions */
+.scroll-caption{
+  position:absolute;z-index:5;
+  width:100%;text-align:center;
+  padding:0 10vw;
+  pointer-events:none;
+  opacity:0;transform:translateY(28px);
+  transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1);
+}
+.scroll-caption.active{opacity:1;transform:translateY(0)}
+.scroll-caption.exit{opacity:0;transform:translateY(-28px)}
+
+/* caption positions */
+.caption-center{top:50%;transform:translateY(calc(-50% + 28px))}
+.caption-center.active{transform:translateY(-50%)}
+.caption-center.exit{transform:translateY(calc(-50% - 28px))}
+
+.caption-bottom{bottom:14vh}
+.caption-top{top:18vh}
+
+.scroll-caption .eyebrow{
+  display:inline-block;
+  color:var(--accent);font-size:13px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:14px;
+  background:rgba(29,158,117,.18);
+  border:1px solid rgba(29,158,117,.4);
+  padding:5px 16px;border-radius:100px;
+  backdrop-filter:blur(8px);
+}
+.scroll-caption .big-text{
+  font-family:var(--fh);font-size:clamp(34px,5.5vw,66px);
+  color:#fff;line-height:1.1;text-shadow:0 2px 32px rgba(0,0,0,.3);
+  margin-bottom:16px;
+}
+.scroll-caption .big-text em{color:#7EEFC7;font-style:normal}
+.scroll-caption .caption-sub{
+  color:rgba(255,255,255,.65);font-size:17px;line-height:1.7;
+  max-width:520px;margin:0 auto;
+}
+
+/* Stat pills that appear on scroll */
+.stat-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,.38);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.18);
+  color:#fff;padding:10px 22px;border-radius:100px;
+  font-size:14px;font-family:var(--fb);
+  margin:6px;
+  opacity:0;transform:scale(.92);
+  transition:opacity .5s,transform .5s;
+}
+.stat-pill.active{opacity:1;transform:scale(1)}
+.stat-pill strong{color:#7EEFC7;font-size:18px;font-weight:600}
+.stat-pills-wrap{display:flex;flex-wrap:wrap;justify-content:center}
+
+/* Feature highlight cards */
+.feat-card{
+  background:rgba(0,0,0,.38);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;padding:22px 26px;
+  text-align:left;color:#fff;
+  opacity:0;transform:translateY(20px) scale(.97);
+  transition:opacity .5s,transform .5s;
+  flex:1;min-width:200px;max-width:240px;
+}
+.feat-card.active{opacity:1;transform:translateY(0) scale(1)}
+.feat-card-icon{font-size:28px;margin-bottom:10px}
+.feat-card h4{font-size:15px;font-weight:500;margin-bottom:5px}
+.feat-card p{font-size:12.5px;color:rgba(255,255,255,.6);line-height:1.55}
+.feat-cards-wrap{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:0 6vw}
+
+/* CTA on last video section */
+.hero-final-cta{
+  text-align:center;padding:0 6vw;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .5s,transform .5s;
+}
+.hero-final-cta.active{opacity:1;transform:translateY(0)}
+.hero-final-cta p{color:rgba(255,255,255,.65);font-size:16px;margin-bottom:24px}
+
+/* Scroll hint */
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:rgba(255,255,255,.42);font-size:11px;font-family:var(--fb);
+  letter-spacing:.08em;text-transform:uppercase;transition:opacity .4s;
+}
+.scroll-hint-bar{width:1.5px;height:44px;background:linear-gradient(to bottom,rgba(255,255,255,.55),transparent);animation:sp 2s ease-in-out infinite}
+@keyframes sp{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(5px)}}
+
+/* ── MAIN CONTENT ── */
+.main-content{position:relative;z-index:10;background:var(--bg)}
+
+/* Stats strip */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--text);
+}
+.stat-block{
+  text-align:center;padding:32px 20px;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.stat-block:last-child{border-right:none}
+.stat-num{font-family:var(--fh);font-size:42px;color:#fff;line-height:1}
+.stat-num span{color:var(--accent)}
+.stat-label{font-size:13px;color:rgba(255,255,255,.5);margin-top:4px}
+
+/* Section base */
+.section-wrap{padding:90px 6vw;max-width:1160px;margin:0 auto}
+.section-label{font-size:12px;font-weight:500;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.section-title{font-family:var(--fh);font-size:clamp(28px,3vw,40px);margin-bottom:12px}
+.section-sub{color:var(--muted);max-width:520px;font-size:16px;margin-bottom:52px;line-height:1.7}
+
+/* Products */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:box-shadow .25s,transform .25s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.product-card:hover{box-shadow:0 10px 40px rgba(0,0,0,.10);transform:translateY(-3px)}
+.product-card.featured{border-color:var(--accent);border-width:1.5px}
+.product-card.featured-blue{border-color:#378ADD;border-width:1.5px}
+.featured-pill{position:absolute;top:18px;right:18px;padding:3px 12px;border-radius:100px;font-size:11px;font-weight:500}
+.pill-green{background:var(--accent);color:#fff}
+.pill-blue{background:#378ADD;color:#fff}
+.product-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:24px}
+.ig{background:var(--al)}.ib{background:#E6F1FB}.ia{background:#FAEEDA}
+.product-title{font-size:17px;font-weight:500;margin-bottom:8px}
+.product-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:20px;flex:1}
+.product-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.price{font-size:22px;font-weight:600}
+.price-old{font-size:14px;color:var(--muted);text-decoration:line-through;margin-left:8px;font-weight:400}
+.buy-btn{display:inline-block;padding:9px 20px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--fb);transition:all .2s;text-decoration:none;text-align:center}
+.bbg{background:var(--al);color:var(--ad)}.bbg:hover{background:var(--accent);color:#fff}
+.bbb{background:#E6F1FB;color:#185FA5}.bbb:hover{background:#378ADD;color:#fff}
+
+/* Features */
+.features-bg{background:var(--surface)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.feature{padding:26px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);transition:box-shadow .2s}
+.feature:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.feature-icon{font-size:26px;margin-bottom:14px}
+.feature h4{font-size:15px;font-weight:500;margin-bottom:7px}
+.feature p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.faq-q{padding:18px 22px;font-size:15px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:background .2s}
+.faq-q:hover{background:var(--bg)}
+.faq-icon{font-size:18px;color:var(--accent);flex-shrink:0;transition:transform .3s}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.faq-a-inner{padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7}
+.faq-item.open .faq-icon{transform:rotate(45deg)}
+.faq-item.open .faq-a{max-height:200px}
+
+/* Reviews */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.review{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+.stars{color:#F59E0B;font-size:15px;margin-bottom:14px}
+.review-text{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:18px;font-style:italic}
+.reviewer{display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--ad);flex-shrink:0}
+.reviewer-name{font-size:14px;font-weight:500}
+.reviewer-role{font-size:12px;color:var(--muted)}
+
+/* CTA */
+.cta-block{background:var(--text);border-radius:22px;padding:72px 6vw;text-align:center;margin:0 4vw 90px}
+.cta-block h2{font-family:var(--fh);font-size:clamp(30px,3.5vw,46px);color:#fff;margin-bottom:16px}
+.cta-block p{color:rgba(255,255,255,.55);margin-bottom:36px;font-size:16px}
+.btn-white{background:#fff;color:var(--text);padding:14px 40px;border-radius:11px;font-weight:500;cursor:pointer;border:none;font-size:16px;font-family:var(--fb);transition:opacity .2s}
+.btn-white:hover{opacity:.88}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:32px 6vw;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;flex-wrap:wrap;gap:14px}
+.footer-links{display:flex;gap:28px}
+.footer-links a:hover{color:var(--text)}
+
+/* Fade up */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* Counter anim */
+.count-num{display:inline-block}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .stats-strip{grid-template-columns:1fr 1fr}
+  .stat-block{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}
+  .cta-block{padding:48px 6vw;margin:0 4vw 60px}
+  .hero-opening h1{font-size:38px}
+  .scroll-caption .big-text{font-size:30px}
+  .feat-card{min-width:150px}
+  .announce{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announce" id="announce-bar">
+  🎉&nbsp; Pack Intégral LUDIS — tous les fichiers à <strong>69€</strong> au lieu de 110€
+  &nbsp;·&nbsp;
+  <a href="https://remyclaveau.gumroad.com/l/flkweu" target="_blank">Profiter de l'offre →</a>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="logo">LUD<span>IS</span></div>
+  <div class="nav-links">
+    <a href="#produits">Produits</a>
+    <a href="#avantages">Avantages</a>
+    <a href="#faq">FAQ</a>
+    <a href="#avis">Avis</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('produits').scrollIntoView({behavior:'smooth'})">Voir les fichiers →</button>
+</nav>
+
+<!-- ══════════════════════════
+     SCROLL VIDEO HERO
+══════════════════════════ -->
+<div id="hero-section">
+  <div class="hero-sticky" id="hero-sticky">
+
+    <video id="hero-video" src="LUDIS.mp4" muted playsinline preload="auto"></video>
+    <div class="hero-base-overlay" id="hero-overlay"></div>
+    <div class="video-progress-bar" id="vpbar"></div>
+
+    <!-- 0% — Opening title -->
+    <div class="scroll-caption caption-center" id="cap-0">
+      <div class="hero-opening">
+        <h1>Maîtrisez <em>Excel.</em><br>Vraiment.</h1>
+        <p>Des fichiers avec cours intégrés — apprenez en faisant, pas en regardant des vidéos.</p>
+        <div class="hero-btns" style="margin-top:8px">
+          <button class="btn-primary" onclick="document.getElementById('produits').scrollIntoView({behavior:'smooth'})">Découvrir les fichiers</button>
+          <button class="btn-ghost" onclick="document.getElementById('avantages').scrollIntoView({behavior:'smooth'})">Comment ça marche ?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 18% — Tagline 1 -->
+    <div class="scroll-caption caption-center" id="cap-1">
+      <div class="eyebrow">Fichiers Excel professionnels</div>
+      <div class="big-text">Un tableur.<br><em>Dix heures de cours.</em></div>
+      <div class="caption-sub">Chaque fichier LUDIS contient le cours directement dans les onglets. Pas besoin d'une plateforme, d'une appli ou d'un abonnement.</div>
+    </div>
+
+    <!-- 32% — Stats pills -->
+    <div class="scroll-caption caption-center" id="cap-2">
+      <div class="eyebrow">Déjà 850+ apprenants</div>
+      <div class="big-text" style="margin-bottom:28px">Des résultats<br><em>concrets.</em></div>
+      <div class="stat-pills-wrap">
+        <div class="stat-pill" id="pill-0"><strong>850+</strong> clients satisfaits</div>
+        <div class="stat-pill" id="pill-1"><strong>4.9★</strong> note moyenne</div>
+        <div class="stat-pill" id="pill-2"><strong>30s</strong> livraison après achat</div>
+        <div class="stat-pill" id="pill-3"><strong>0€</strong> d'abonnement</div>
+      </div>
+    </div>
+
+    <!-- 50% — Feature cards -->
+    <div class="scroll-caption caption-center" id="cap-3">
+      <div class="eyebrow" style="margin-bottom:20px">Ce que vous obtenez</div>
+      <div class="feat-cards-wrap">
+        <div class="feat-card" id="fc-0">
+          <div class="feat-card-icon">📊</div>
+          <h4>Finance & Comptabilité</h4>
+          <p>Tableaux de bord, trésorerie, compte de résultat, bilan — tout est prêt.</p>
+        </div>
+        <div class="feat-card" id="fc-1">
+          <div class="feat-card-icon">📈</div>
+          <h4>Formules avancées</h4>
+          <p>INDEX, EQUIV, RECHERCHEV, tableaux croisés — maîtrisez les outils des pros.</p>
+        </div>
+        <div class="feat-card" id="fc-2">
+          <div class="feat-card-icon">⚡</div>
+          <h4>Macros & VBA</h4>
+          <p>Automatisez les tâches répétitives. Gagnez des heures chaque semaine.</p>
+        </div>
+        <div class="feat-card" id="fc-3">
+          <div class="feat-card-icon">🎓</div>
+          <h4>Cours intégrés</h4>
+          <p>Les explications sont directement dans le fichier. Apprenez en manipulant.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 68% — Value prop -->
+    <div class="scroll-caption caption-center" id="cap-4">
+      <div class="eyebrow">Téléchargement instantané</div>
+      <div class="big-text">Payez.<br><em>Recevez. Apprenez.</em></div>
+      <div class="caption-sub">Après le paiement, le fichier Excel arrive dans votre boîte mail en moins de 30 secondes. Aucune plateforme. Aucune connexion requise ensuite.</div>
+    </div>
+
+    <!-- 84% — Final CTA -->
+    <div class="scroll-caption caption-center" id="cap-5">
+      <div class="hero-final-cta active">
+        <div class="eyebrow" style="margin-bottom:20px">À partir de 15€</div>
+        <div class="big-text" style="margin-bottom:20px">Prêt à progresser<br>avec <em>LUDIS ?</em></div>
+        <p style="color:rgba(255,255,255,.62);font-size:16px;margin-bottom:28px">Rejoignez 850+ apprenants. Fichier livré instantanément.</p>
+        <div class="hero-btns">
+          <a href="https://remyclaveau.gumroad.com/l/flkweu" target="_blank" class="btn-primary" style="font-size:16px;padding:15px 38px">Voir le Pack Intégral — 69€</a>
+          <button class="btn-ghost" onclick="document.getElementById('produits').scrollIntoView({behavior:'smooth'})">Voir tous les fichiers</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" id="scroll-hint">
+      <span>Défiler</span>
+      <div class="scroll-hint-bar"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     MAIN CONTENT
+══════════════════════════ -->
+<div class="main-content">
+
+  <!-- REASSURANCE BAR -->
+  <div class="reassure">
+    <span>📥 <b>Livraison instantanée</b> par email</span>
+    <span>💳 <b>Paiement sécurisé</b> CB & PayPal</span>
+    <span>🔄 <b>Mises à jour</b> incluses à vie</span>
+    <span>💬 <b>Support</b> réponse sous 24h</span>
+    <span>🔒 <b>Satisfait ou remboursé</b> 30 jours</span>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stat-block"><div class="stat-num"><span class="count-num" data-target="850">0</span><span style="color:var(--accent)">+</span></div><div class="stat-label">clients satisfaits</div></div>
+    <div class="stat-block"><div class="stat-num"><span class="count-num" data-target="4" data-decimal=".9">0</span><span style="color:var(--accent)">★</span></div><div class="stat-label">note moyenne</div></div>
+    <div class="stat-block"><div class="stat-num"><span class="count-num" data-target="6">0</span></div><div class="stat-label">fichiers disponibles</div></div>
+    <div class="stat-block"><div class="stat-num"><span style="color:var(--accent)">30</span><span style="font-size:22px;color:rgba(255,255,255,.5)">s</span></div><div class="stat-label">délai de livraison</div></div>
+  </div>
+
+  <!-- PRODUITS -->
+  <section id="produits">
+    <div class="section-wrap">
+      <div class="section-label fade-up">Catalogue</div>
+      <div class="section-title fade-up">Nos fichiers Excel avec cours</div>
+      <div class="section-sub fade-up">Chaque fichier inclut un cours structuré intégré. Téléchargez, ouvrez, apprenez — dans Excel, pas sur une plateforme externe.</div>
+      <div class="products-grid">
+
+        <div class="product-card fade-up" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;overflow:hidden" id="pack-integral">
+          <div style="padding:32px;background:var(--text);display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="featured-pill pill-green" style="position:static;display:inline-block;margin-bottom:16px">⭐ Bundle complet</span>
+              <div style="font-size:24px;font-weight:600;color:#fff;margin-bottom:12px;font-family:var(--fh)">Pack Intégral LUDIS</div>
+              <div style="font-size:14px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:24px">Accès à tous nos fichiers actuels et futurs : Finance, Excel Niveau 1, TCD, Budget, VBA + tout ce qui vient ensuite. La solution tout-en-un.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
+                <span style="background:rgba(29,158,117,.25);color:#7EEFC7;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:500">6 fichiers inclus</span>
+                <span style="background:rgba(29,158,117,.25);color:#7EEFC7;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:500">Mises à jour à vie</span>
+                <span style="background:rgba(29,158,117,.25);color:#7EEFC7;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:500">Livraison instantanée</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <div><span style="font-size:36px;font-weight:700;color:#fff">69€</span><span style="font-size:16px;color:rgba(255,255,255,.4);text-decoration:line-through;margin-left:8px">110€</span></div>
+              <a href="https://remyclaveau.gumroad.com/l/flkweu" target="_blank" class="btn-primary" style="font-size:15px;padding:13px 28px;text-decoration:none">Acheter maintenant →</a>
+            </div>
+          </div>
+          <div style="background:linear-gradient(135deg,#0F6E56,#1D9E75);padding:32px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:13px;font-weight:500;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Contenu du pack</div>
+            ${[['📊','Pack Finance Complète','Tableaux de bord, trésorerie, bilan'],['📈','Maîtrise Excel Niveau 1','Formules essentielles, mise en forme'],['💼','Tableaux Croisés Dynamiques','TCD, segments, graphiques croisés'],['🏦','Gestion Budgétaire','Budgets, prévisions, écarts auto'],['⚡','Macros & Automatisation VBA','Automatisez les tâches répétitives'],['🎯','Futurs fichiers inclus','Tout ce qui sortira ensuite']].map(([i,t,d])=>`<div style="display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 14px"><span style="font-size:20px;flex-shrink:0">${i}</span><div><div style="font-size:13px;font-weight:500;color:#fff">${t}</div><div style="font-size:11.5px;color:rgba(255,255,255,.6)">${d}</div></div></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="product-card featured fade-up">
+          <span class="featured-pill pill-green">Populaire</span>
+          <div class="product-icon ig">📊</div>
+          <div class="product-title">Pack Finance Complète</div>
+          <div class="product-desc">Tableaux de bord, analyse de trésorerie, compte de résultat, bilan — avec cours intégrés à chaque onglet.</div>
+          <div class="product-footer"><div><span class="price">29€</span><span class="price-old">49€</span></div><a href="https://remyclaveau.gumroad.com/l/fdgsvi" target="_blank" class="buy-btn bbg">Acheter →</a></div>
+        </div>
+
+        <div class="product-card fade-up">
+          <div class="product-icon ib">📈</div>
+          <div class="product-title">Maîtrise Excel — Niveau 1</div>
+          <div class="product-desc">Formules essentielles, mise en forme, tri et filtres. Idéal pour progresser vite en partant de zéro.</div>
+          <div class="product-footer"><div><span class="price">15€</span></div><a href="https://remyclaveau.gumroad.com/l/tcaafy" target="_blank" class="buy-btn bbg">Acheter →</a></div>
+        </div>
+
+        <div class="product-card fade-up">
+          <div class="product-icon ia">💼</div>
+          <div class="product-title">Tableaux Croisés Dynamiques</div>
+          <div class="product-desc">Analyse de données avancée avec TCD, segments, chronologies et graphiques croisés dynamiques.</div>
+          <div class="product-footer"><div><span class="price">19€</span></div><a href="https://remyclaveau.gumroad.com/l/xvjzca" target="_blank" class="buy-btn bbg">Acheter →</a></div>
+        </div>
+
+        <div class="product-card fade-up">
+          <div class="product-icon ig">🏦</div>
+          <div class="product-title">Gestion Budgétaire</div>
+          <div class="product-desc">Suivez budgets mensuels, prévisions et écarts avec formules automatiques et cours détaillés.</div>
+          <div class="product-footer"><div><span class="price">22€</span></div><a href="https://remyclaveau.gumroad.com/l/zmzbgq" target="_blank" class="buy-btn bbg">Acheter →</a></div>
+        </div>
+
+        <div class="product-card fade-up">
+          <div class="product-icon ib">⚡</div>
+          <div class="product-title">Macros & Automatisation VBA</div>
+          <div class="product-desc">Introduction au VBA, enregistreur de macros, automatisation des tâches répétitives avec exemples.</div>
+          <div class="product-footer"><div><span class="price">25€</span></div><a href="https://remyclaveau.gumroad.com/l/blekhi" target="_blank" class="buy-btn bbg">Acheter →</a></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- AVANTAGES -->
+  <section id="avantages" class="features-bg">
+    <div class="section-wrap">
+      <div class="section-label fade-up">Pourquoi LUDIS</div>
+      <div class="section-title fade-up">Apprendre en faisant, pas en regardant</div>
+      <div class="section-sub fade-up">Nos fichiers ne sont pas des modèles vides — ce sont des cours vivants que vous manipulez directement.</div>
+      <div class="features-grid">
+        <div class="feature fade-up"><div class="feature-icon">📥</div><h4>Téléchargement instantané</h4><p>Après paiement, votre fichier arrive par email en moins de 30 secondes. Aucune attente, aucune inscription.</p></div>
+        <div class="feature fade-up"><div class="feature-icon">🎓</div><h4>Cours intégrés</h4><p>Les explications sont directement dans les onglets Excel. Pas besoin d'une plateforme ou d'internet.</p></div>
+        <div class="feature fade-up"><div class="feature-icon">🔄</div><h4>Mises à jour à vie</h4><p>Vous recevez gratuitement toutes les améliorations futures. Votre achat ne se déprécie pas.</p></div>
+        <div class="feature fade-up"><div class="feature-icon">💬</div><h4>Support inclus</h4><p>Une question sur un fichier ? Réponse sous 24h par email, personnalisée à votre situation.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="section-wrap">
+      <div class="section-label fade-up">FAQ</div>
+      <div class="section-title fade-up">Questions fréquentes</div>
+      <div class="faq-list fade-up">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Comment je reçois mon fichier après l'achat ?<span class="faq-icon">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Dès que le paiement est confirmé, Gumroad vous envoie automatiquement un email avec un lien de téléchargement sécurisé. Le fichier Excel arrive généralement en moins de 30 secondes.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Faut-il une version spécifique d'Excel ?<span class="faq-icon">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Nos fichiers sont compatibles avec Excel 2016 et versions ultérieures (y compris Microsoft 365). Ils fonctionnent aussi partiellement sur Google Sheets, mais certaines macros VBA sont réservées à Excel.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Les fichiers sont-ils modifiables ?<span class="faq-icon">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Oui, tous nos fichiers sont entièrement modifiables. Vous pouvez les adapter à votre situation personnelle ou professionnelle sans aucune restriction.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Que contient le Pack Intégral exactement ?<span class="faq-icon">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Le Pack Intégral donne accès à tous les fichiers actuellement disponibles (Finance, Excel Niveau 1, TCD, Budget, VBA) et à tous les futurs fichiers que nous publierons. C'est un accès à vie pour 69€.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Y a-t-il une politique de remboursement ?<span class="faq-icon">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Oui, nous offrons une garantie satisfait ou remboursé de 30 jours. Si le fichier ne correspond pas à vos attentes, contactez-nous et nous vous remboursons intégralement.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AVIS -->
+  <section id="avis" class="features-bg">
+    <div class="section-wrap">
+      <div class="section-label fade-up">Témoignages</div>
+      <div class="section-title fade-up">Ce qu'en disent nos clients</div>
+      <div class="section-sub fade-up">Plus de 850 personnes ont déjà utilisé nos fichiers pour progresser.</div>
+      <div class="reviews-grid">
+        <div class="review fade-up">
+          <div class="stars">★★★★★</div>
+          <div class="review-text">"Le pack Finance est vraiment complet. J'ai pu créer le tableau de bord de mon entreprise en une après-midi grâce aux cours intégrés."</div>
+          <div class="reviewer"><div class="avatar">SM</div><div><div class="reviewer-name">Sophie M.</div><div class="reviewer-role">Comptable indépendante</div></div></div>
+        </div>
+        <div class="review fade-up">
+          <div class="stars">★★★★★</div>
+          <div class="review-text">"Enfin des fichiers Excel avec de vraies explications ! Le cours sur les tableaux croisés m'a sauvé des heures de recherche sur YouTube."</div>
+          <div class="reviewer"><div class="avatar">TK</div><div><div class="reviewer-name">Thomas K.</div><div class="reviewer-role">Étudiant en BTS</div></div></div>
+        </div>
+        <div class="review fade-up">
+          <div class="stars">★★★★★</div>
+          <div class="review-text">"Le pack intégral vaut vraiment le coup. J'utilise les fichiers au quotidien dans mon cabinet et j'ai économisé des heures de travail."</div>
+          <div class="reviewer"><div class="avatar">AL</div><div><div class="reviewer-name">Amina L.</div><div class="reviewer-role">Gestionnaire RH</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <div class="cta-block fade-up">
+    <h2>Commencez à progresser aujourd'hui</h2>
+    <p>Livraison instantanée · Mises à jour à vie · Satisfait ou remboursé 30 jours</p>
+    <a href="https://remyclaveau.gumroad.com/l/flkweu" target="_blank" class="btn-white" style="display:inline-block;text-decoration:none">Pack Intégral — 69€ →</a>
+  </div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-wrap" style="padding-top:20px;padding-bottom:60px">
+      <div class="section-label fade-up">Contact</div>
+      <div class="section-title fade-up" style="margin-bottom:8px">Une question ?</div>
+      <p class="fade-up" style="color:var(--muted);font-size:16px">Écrivez-nous à <a href="mailto:remyclaveau@gmail.com" style="color:var(--accent);font-weight:500">remyclaveau@gmail.com</a> — réponse sous 24h.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div style="font-family:var(--fh);font-size:20px;color:var(--text)">LUD<span style="color:var(--accent)">IS</span></div>
+    <div class="footer-links"><a href="#">Mentions légales</a><a href="#">CGV</a><a href="#contact">Contact</a></div>
+    <div>© 2025 LUDIS. Tous droits réservés.</div>
+  </footer>
+
+</div><!-- /.main-content -->
+
+<script>
+// ── NAV scroll state ──────────────────────────
+const nav = document.getElementById('main-nav');
+const announcBar = document.getElementById('announce-bar');
+window.addEventListener('scroll', () => {
+  const offset = announcBar.offsetHeight;
+  nav.classList.toggle('scrolled', window.scrollY > offset + 40);
+}, { passive: true });
+
+// ── SCROLL-DRIVEN VIDEO ───────────────────────
+const video   = document.getElementById('hero-video');
+const sect    = document.getElementById('hero-section');
+const vpbar   = document.getElementById('vpbar');
+const hint    = document.getElementById('scroll-hint');
+const overlay = document.getElementById('hero-overlay');
+
+// Caption config: [id, startPct, endPct]
+const caps = [
+  { id:'cap-0', from:0,    to:0.14 },
+  { id:'cap-1', from:0.14, to:0.28 },
+  { id:'cap-2', from:0.28, to:0.45 },
+  { id:'cap-3', from:0.45, to:0.62 },
+  { id:'cap-4', from:0.62, to:0.78 },
+  { id:'cap-5', from:0.78, to:1.00 },
+];
+
+// Staggered sub-elements per caption
+const subEls = {
+  'cap-2': ['pill-0','pill-1','pill-2','pill-3'],
+  'cap-3': ['fc-0','fc-1','fc-2','fc-3'],
+};
+
+let lastPct = -1;
+
+function onScroll() {
+  const total = sect.offsetHeight - window.innerHeight;
+  const pct   = Math.max(0, Math.min(1, -sect.getBoundingClientRect().top / total));
+
+  if (Math.abs(pct - lastPct) < 0.001) return;
+  lastPct = pct;
+
+  // Scroll hint
+  hint.style.opacity = pct < 0.04 ? '1' : Math.max(0, 1 - pct * 30).toString();
+
+  // Video scrub
+  if (video.readyState >= 2 && video.duration) {
+    video.currentTime = pct * video.duration;
+  }
+
+  // Progress bar
+  vpbar.style.width = (pct * 100) + '%';
+
+  // Overlay brightness
+  const d = 0.38 + pct * 0.15;
+  overlay.style.background = `linear-gradient(to bottom,rgba(0,0,0,${d+.1}) 0%,rgba(0,0,0,${d*.6}) 50%,rgba(0,0,0,${d+.15}) 100%)`;
+
+  // Caption visibility
+  caps.forEach(({ id, from, to }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const margin = 0.012;
+    const inside = pct >= from + margin && pct < to - margin;
+    const before = pct < from + margin;
+    el.classList.toggle('active', inside);
+    el.classList.toggle('exit', !inside && !before);
+
+    // Staggered sub-elements
+    if (subEls[id]) {
+      subEls[id].forEach((sid, i) => {
+        const sub = document.getElementById(sid);
+        if (!sub) return;
+        // Each sub appears slightly after the parent
+        const subDelay = from + margin + i * 0.03;
+        const subActive = pct >= subDelay && pct < to - margin;
+        sub.classList.toggle('active', subActive);
+      });
+    }
+  });
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+video.addEventListener('loadedmetadata', () => { video.currentTime = 0; onScroll(); });
+onScroll();
+
+// ── FAQ ACCORDION ─────────────────────────────
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ── FADE UP ───────────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.10 });
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+// ── COUNTER ANIMATION ─────────────────────────
+function animateCounters() {
+  document.querySelectorAll('.count-num').forEach(el => {
+    const target = +el.dataset.target;
+    const dec    = el.dataset.decimal || '';
+    const dur    = 1800;
+    const step   = dur / 60;
+    let current  = 0;
+    const inc    = target / (dur / step);
+    const timer  = setInterval(() => {
+      current = Math.min(current + inc, target);
+      el.textContent = Math.floor(current) + dec;
+      if (current >= target) clearInterval(timer);
+    }, step);
+  });
+}
+const statsIo = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) { animateCounters(); statsIo.disconnect(); }
+}, { threshold: 0.3 });
+const strip = document.querySelector('.stats-strip');
+if (strip) statsIo.observe(strip);
+</script>
+</body>
+</html>
